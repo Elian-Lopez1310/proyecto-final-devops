@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>DevOps App</title>
+</head>
+<body>
+  <h1>Bienvenido a la App DevOps 🚀</h1>
+  <button onclick="llamarAPI()">Llamar a la API</button>
+  <p id="respuesta"></p>
+
+  <script>
+    function llamarAPI() {
+      fetch('http://localhost:3000/api/saludo')
+        .then(response => response.json())
+        .then(data => {
+          document.getElementById('respuesta').innerText = data.mensaje;
+        })
+        .catch(error => {
+          document.getElementById('respuesta').innerText = "Error al conectar con el servidor.";
+        });
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>DevOps App</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 40px;
+      text-align: center;
+      background: #f8f9fa;
+    }
+    h1 {
+      color: #2c3e50;
+    }
+    button {
+      padding: 10px 20px;
+      background: #3498db;
+      border: none;
+      border-radius: 5px;
+      color: #fff;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #2980b9;
+    }
+    p {
+      margin-top: 20px;
+      font-size: 1.2rem;
+    }
+  </style>
+</head>
+<body>
+  <h1>🌍 Frontend DevOps App</h1>
+  <button onclick="obtenerSaludo()">Obtener saludo</button>
+  <p id="saludo">Haz clic en el botón para probar la API</p>
+
+  <script>
+    async function obtenerSaludo() {
+      try {
+        const respuesta = await fetch('http://localhost:3000/api/saludo');
+        if (!respuesta.ok) {
+          throw new Error("Error en la respuesta del servidor");
+        }
+        const data = await respuesta.json();
+        document.getElementById('saludo').innerText = data.mensaje;
+      } catch (error) {
+        document.getElementById('saludo').innerText = '❌ Error al obtener el saludo.';
+        console.error("Error en fetch:", error);
+      }
+    }
+  </script>
+</body>
+</html>

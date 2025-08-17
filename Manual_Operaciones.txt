@@ -1,0 +1,100 @@
+📘 Manual de Operaciones – DevOps App
+
+🔹 Servicios del sistema
+
+-   Frontend (HTML/JS servido con http-server o Nginx) → puerto 8080
+-   Backend (Node.js + Express) → puerto 3000
+-   MongoDB (Docker) → puerto 27017
+
+------------------------------------------------------------------------
+
+🔹 Comandos básicos con Docker Compose
+
+    # Levantar todos los servicios (frontend + backend + mongo)
+    docker compose up -d --build
+
+    # Ver logs de un servicio específico
+    docker compose logs -f backend
+    docker compose logs -f mongo
+
+    # Detener servicios
+    docker compose down
+
+    # Detener y eliminar volúmenes (⚠️ borra datos de Mongo)
+    docker compose down -v
+
+------------------------------------------------------------------------
+
+🔹 Healthchecks
+
+-   GET /api/health → retorna {"status":"ok","mongo":"connected"} si
+    todo está bien.
+-   GET /api/saludo → retorna el saludo almacenado en la base de datos.
+
+------------------------------------------------------------------------
+
+🔹 Logs
+
+El backend registra: - Inicio de servidor y conexión a MongoDB. -
+Errores de conexión o consultas. - Mensajes de error HTTP.
+
+Recomendado: redirigir logs a un sistema centralizado (ej. ELK stack,
+Loki + Grafana).
+
+------------------------------------------------------------------------
+
+🔹 Métricas y monitoreo básico
+
+Opciones sugeridas: - express-status-monitor → métricas simples
+accesibles en /status. - docker stats → consumo de recursos de cada
+contenedor.
+
+------------------------------------------------------------------------
+
+🔹 Manejo de errores comunes
+
+-   Backend no arranca
+    -   Verificar que MongoDB esté arriba (docker ps).
+    -   Revisar variable MONGO_URL.
+    -   Reiniciar backend: docker compose restart backend.
+-   Frontend no carga saludo
+    -   Confirmar que backend responde en
+        http://localhost:3000/api/saludo.
+    -   Revisar consola del navegador (errores CORS o conexión).
+-   MongoDB no responde
+    -   Revisar logs: docker compose logs mongo.
+    -   Reiniciar servicio: docker compose restart mongo.
+    -   Si persiste, recrear con
+        docker compose down -v && docker compose up -d.
+
+------------------------------------------------------------------------
+
+🔹 Procedimiento de despliegue
+
+1.  Hacer git pull del repositorio.
+
+2.  Ejecutar pipeline de CI/CD (GitHub Actions) → corre pruebas y
+    construye imágenes.
+
+3.  En servidor de producción:
+
+        docker compose pull
+        docker compose up -d
+
+4.  Verificar estado en http://<host>:3000/api/health.
+
+------------------------------------------------------------------------
+
+🔹 Seguridad básica
+
+-   No exponer MongoDB a Internet → usar red interna de Docker.
+-   Usar variables de entorno y Secrets de GitHub para credenciales.
+-   Mantener imágenes actualizadas (docker pull mongo:6 regularmente).
+
+------------------------------------------------------------------------
+
+🔹 Escalación y soporte
+
+-   Responsable Backend: Equipo DevOps Backend
+-   Responsable Infraestructura: Equipo DevOps Infra
+-   Logs y fallos críticos: Revisar pipeline CI/CD y contenedores.

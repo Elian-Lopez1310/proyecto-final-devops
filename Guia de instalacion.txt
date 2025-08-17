@@ -1,0 +1,102 @@
+📘 Guía de Instalación – DevOps App
+
+🔹 1. Prerrequisitos
+
+Antes de empezar, asegúrate de tener instalado:
+
+-   Node.js 18+ y npm
+-   Docker Desktop
+-   Git (para clonar el repositorio)
+
+Verifica con:
+
+    node -v
+    npm -v
+    docker --version
+
+------------------------------------------------------------------------
+
+🔹 2. Clonar el repositorio
+
+    git clone <URL_DEL_REPO>
+    cd <carpeta_del_repo>
+
+------------------------------------------------------------------------
+
+🔹 3. Levantar la base de datos MongoDB
+
+Con Docker:
+
+    docker run -d --name devops-mongo -p 27017:27017 mongo:6
+
+⚡ En siguientes usos, basta con:
+
+    docker start devops-mongo
+
+------------------------------------------------------------------------
+
+🔹 4. Backend
+
+Entra al directorio:
+
+    cd backend
+
+Instala dependencias:
+
+    npm install
+
+Inicia el servidor:
+
+    npm start
+
+Si todo va bien verás:
+
+    ✅ Conectado a MongoDB: mongodb://localhost:27017/devopsdb
+    🚀 API escuchando en http://localhost:3000
+
+Probar:
+
+    curl http://localhost:3000/api/health
+    curl http://localhost:3000/api/saludo
+
+------------------------------------------------------------------------
+
+🔹 5. Frontend
+
+Opción A (abrir el HTML directamente)
+
+Abre frontend/index.html en tu navegador.
+
+Opción B (servidor estático opcional)
+
+    cd frontend
+    npx http-server -p 8080
+
+Abrir: http://localhost:8080
+
+------------------------------------------------------------------------
+
+🔹 6. Variables de entorno (opcional)
+
+Puedes configurar un archivo .env en backend/:
+
+    PORT=3000
+    MONGO_URL=mongodb://localhost:27017/devopsdb
+
+------------------------------------------------------------------------
+
+🔹 7. Docker Compose (modo completo)
+
+Para levantar frontend + backend + mongo de un tirón:
+
+    docker compose up -d --build
+
+Servicios disponibles: - Frontend → http://localhost:8080 - Backend →
+http://localhost:3000 - MongoDB → puerto 27017
+
+------------------------------------------------------------------------
+
+🔹 8. Tests (opcional)
+
+    cd backend
+    npm test

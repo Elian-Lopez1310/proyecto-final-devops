@@ -1,0 +1,108 @@
+🚀 Documentación del Pipeline CI/CD – DevOps App
+
+🎯 Objetivo
+
+Garantizar que en cada push o pull request a la rama principal se
+ejecuten automáticamente los pasos de integración continua: 1.
+Instalación de dependencias. 2. Ejecución de pruebas
+unitarias/integración. 3. Construcción de imágenes Docker. 4. (Opcional)
+Publicación de imágenes a Docker Hub o GHCR. 5. (Opcional) Despliegue
+automático en un servidor o nube.
+
+------------------------------------------------------------------------
+
+🛠️ Herramienta
+
+El pipeline se implementa usando GitHub Actions en el archivo:
+
+    .github/workflows/ci.yml
+
+------------------------------------------------------------------------
+
+🔄 Flujo del pipeline
+
+1.  Checkout del repositorio.
+2.  Setup Node.js (versión 18 o superior).
+3.  Instalar dependencias con npm ci (backend).
+4.  Ejecutar pruebas (npm test).
+5.  Construir imágenes Docker (backend y frontend).
+6.  Publicar imágenes (si se configuran credenciales).
+7.  Despliegue (opcional) en un servidor remoto o Kubernetes.
+
+------------------------------------------------------------------------
+
+📄 Ejemplo de workflow (ci.yml)
+
+    name: CI
+
+    on:
+      push:
+        branches: [ main ]
+      pull_request:
+        branches: [ main ]
+
+    jobs:
+      backend:
+        runs-on: ubuntu-latest
+        steps:
+          - name: Checkout
+            uses: actions/checkout@v4
+
+          - name: Setup Node.js
+            uses: actions/setup-node@v4
+            with:
+              node-version: 20
+
+          - name: Install dependencies (backend)
+            working-directory: backend
+            run: npm ci
+
+          - name: Run tests (backend)
+            working-directory: backend
+            run: npm test
+
+      docker-build:
+        runs-on: ubuntu-latest
+        needs: backend
+        steps:
+          - uses: actions/checkout@v4
+
+          - name: Set up Docker Buildx
+            uses: docker/setup-buildx-action@v3
+
+          - name: Login to Docker Hub
+            uses: docker/login-action@v3
+            with:
+              username: ${{ secrets.DOCKERHUB_USERNAME }}
+              password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+          - name: Build & push backend image
+            uses: docker/build-push-action@v6
+            with:
+              context: ./backend
+              push: true
+              tags: ${{ secrets.DOCKERHUB_USERNAME }}/devops-backend:latest
+
+          - name: Build & push frontend image
+            uses: docker/build-push-action@v6
+            with:
+              context: ./frontend
+              push: true
+              tags: ${{ secrets.DOCKERHUB_USERNAME }}/devops-frontend:latest
+
+------------------------------------------------------------------------
+
+📊 Artefactos generados
+
+-   Logs de CI: disponibles en la pestaña Actions de GitHub.
+-   Resultados de pruebas (Jest/Supertest).
+-   Imágenes Docker construidas y subidas al registry.
+
+------------------------------------------------------------------------
+
+✅ Beneficios
+
+-   Detecta errores de integración de inmediato.
+-   Garantiza que el código está testeado antes de llegar a producción.
+-   Automatiza la construcción y publicación de imágenes.
+-   Reduce errores humanos en despliegues manuales.
